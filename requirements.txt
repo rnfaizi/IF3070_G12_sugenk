@@ -1,0 +1,6 @@
+# Pin versi dengan `pip freeze` setelah environment final, supaya notebook reproducible.
+numpy
+pandas
+matplotlib
+scikit-learn
+jupyter
