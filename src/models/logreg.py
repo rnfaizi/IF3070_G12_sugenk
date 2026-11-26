@@ -3,6 +3,8 @@
 Pemilik: C.
 Pembanding: LogisticRegression(penalty="l1" / "l2" / "elasticnet", solver="saga").
 """
+import pickle
+from pathlib import Path
 import numpy as np
 
 from .base import BaseClassifier
@@ -137,3 +139,17 @@ class LogisticRegression(BaseClassifier):
 
     def predict(self, X, threshold=0.5):
         return (self.predict_proba(X)[:, 1] >= threshold).astype(int)
+
+    def save(self, path):
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "wb") as f:
+            pickle.dump(self, f)
+
+    @classmethod
+    def load(cls, path):
+        with open(path, "rb") as f:
+            model = pickle.load(f)
+        if not isinstance(model, cls):
+            raise TypeError(f"Isi file {path} bukan {cls.__name__}")
+        return model
