@@ -102,10 +102,38 @@ class LogisticRegression(BaseClassifier):
         return grad_w, grad_b
 
     def fit(self, X, y):
-        raise NotImplementedError
-
-    def predict(self, X):
-        raise NotImplementedError
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y, dtype=float).ravel()
+        n, d = X.shape
+        rng = np.random.default_rng(self.random_state)
+        sw = self._sample_weights(y)
+        batch = n if self.batch_size is None else self.batch_size
+        self.weights_ = np.zeros(d)
+        self.bias_ = 0.0
+        self.loss_history_ = []
+        self.param_history_ = []
+        prev_loss = np.inf
+        for epoch in range(self.n_epochs):
+            idx = rng.permutation(n) if batch < n else np.arange(n)
+            for start in range(0, n, batch):
+                part = idx[start:start + batch]
+                gw, gb = self._gradient(X[part], y[part], sw[part], self.weights_, self.bias_)
+                self.weights_ -= self.learning_rate * gw
+                self.bias_ -= self.learning_rate * gb
+            loss = self._loss(X, y, sw, self.weights_, self.bias_)
+            self.loss_history_.append(loss)
+            if self.record_history:
+                self.param_history_.append(np.concatenate(([self.bias_], self.weights_)))
+            if abs(prev_loss - loss) < self.tol:
+                break
+            prev_loss = loss
+        self.n_iter_ = epoch + 1
+        return self
 
     def predict_proba(self, X):
-        raise NotImplementedError
+        X = np.asarray(X, dtype=float)
+        p = self._sigmoid(X @ self.weights_ + self.bias_)
+        return np.column_stack((1 - p, p))
+
+    def predict(self, X, threshold=0.5):
+        return (self.predict_proba(X)[:, 1] >= threshold).astype(int)
