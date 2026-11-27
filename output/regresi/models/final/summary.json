@@ -1,0 +1,31 @@
+{
+  "model": "v4 | normal eq. L2 α=0.1",
+  "linreg_params": {
+    "solver": "normal",
+    "penalty": "l2",
+    "lambda_": 9.703085581214827e-06
+  },
+  "pipeline_params": {
+    "num_impute": "median",
+    "body_na": "kategori",
+    "cat_position": "posisi",
+    "interaction": null,
+    "min_abs_corr": null,
+    "value_features": true,
+    "position_interactions": true,
+    "drop_features": null,
+    "pos_imputer": "softmax",
+    "pos_lambda": 0.0001,
+    "pos_sigma": 1.0,
+    "klausul_impute": "regresi",
+    "attr_impute": "regresi",
+    "lv_impute_gaji": false,
+    "rep_onehot": false,
+    "value_pos": "kelompok"
+  },
+  "n_features": 591,
+  "post_processing": "clip",
+  "cv_rmse_mean": 0.38614506958088934,
+  "cv_rmse_std": 0.00435844652878437,
+  "seed": 42
+}

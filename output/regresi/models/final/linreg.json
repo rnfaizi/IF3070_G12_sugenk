@@ -1,0 +1,14 @@
+{
+  "class": "LinearRegression",
+  "params": {
+    "solver": "normal",
+    "penalty": "l2",
+    "lambda_": 9.703085581214827e-06,
+    "l1_method": "subgradient",
+    "lr": 0.01,
+    "epochs": 1000,
+    "batch_size": 64,
+    "tol": 1e-07,
+    "random_state": 42
+  }
+}
