@@ -4,6 +4,8 @@ Pemilik: D.
 Pembanding: GaussianNB / CategoricalNB.
 """
 import numpy as np
+import pickle
+from pathlib import Path
 
 from .base import BaseClassifier
 
@@ -14,6 +16,9 @@ class NaiveBayes(BaseClassifier):
         self.alpha = alpha
         self.var_smoothing = var_smoothing
 
+    def get_params(self) -> dict:
+        return {"tipe_fitur": self.tipe_fitur, "alpha": self.alpha, "var_smoothing": self.var_smoothing}
+    
     def fit(self, X: np.ndarray, y: np.ndarray) -> "NaiveBayes":
         X = np.asarray(X, dtype=float)
         y = np.asarray(y)
@@ -102,3 +107,16 @@ class NaiveBayes(BaseClassifier):
     
     def predict(self, X: np.ndarray) -> np.ndarray:
         return self.classes[np.argmax(self.predict_proba(X), axis = 1)]
+
+    def save(self, path: str) -> None:
+        Path(path).parent.mkdir(parents = True, exist_ok = True)
+        with open(path, "wb") as f:
+            pickle.dump(self, f)
+
+    @classmethod
+    def load(cls, path: str) -> "NaiveBayes":
+        with open(path, "rb") as f:
+            model = pickle.load(f)
+        if not isinstance(model, cls):
+            raise TypeError(f"{path} bukan model NaiveBayes")
+        return model
