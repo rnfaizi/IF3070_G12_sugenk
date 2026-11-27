@@ -24,3 +24,6 @@ Thumbs.db
 
 # Kredensial Kaggle
 kaggle.json
+
+# Output regresi sementara (tuning, cache CV, model per fold)
+output/regresi/tmp/
