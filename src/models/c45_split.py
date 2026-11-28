@@ -145,6 +145,14 @@ def apply_split(
     return hasil
 
 
+# Pessimistic pruning C4.5.
+# Rumus batas atas error (pendekatan normal) diadaptasi dari:
+#   I. H. Witten, E. Frank, M. A. Hall, "Data Mining: Practical Machine Learning
+#   Tools and Techniques", 3rd ed., Morgan Kaufmann, 2011, bagian pruning C4.5.
+# Konsep pessimistic pruning: J. R. Quinlan, "C4.5: Programs for Machine Learning",
+#   Morgan Kaufmann, 1993.
+
+
 def _batas_atas_error(E: float, N: float, z: float) -> float:
     """Perkiraan pesimis tingkat error U untuk node dengan N bobot dan E bobot salah."""
     f = E / N
