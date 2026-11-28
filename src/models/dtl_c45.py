@@ -139,12 +139,16 @@ class C45DecisionTree(BaseClassifier):
         min_samples_split: float = 2,
         min_samples_leaf: float = 2,
         laplace_alpha: float = 1.0,
+        prune: bool = True,
+        confidence: float = 0.25,
     ):
         self.feature_types = feature_types
         self.max_depth = max_depth
         self.min_samples_split = min_samples_split
         self.min_samples_leaf = min_samples_leaf
         self.laplace_alpha = laplace_alpha
+        self.prune = prune
+        self.confidence = confidence
 
     def get_params(self) -> dict:
         return {
@@ -153,6 +157,8 @@ class C45DecisionTree(BaseClassifier):
             "min_samples_split": self.min_samples_split,
             "min_samples_leaf": self.min_samples_leaf,
             "laplace_alpha": self.laplace_alpha,
+            "prune": self.prune,
+            "confidence": self.confidence,
         }
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "C45DecisionTree":
@@ -164,6 +170,8 @@ class C45DecisionTree(BaseClassifier):
             raise ValueError("Jumlah baris X dan y berbeda.")
         if self.laplace_alpha < 0:
             raise ValueError("laplace_alpha tidak boleh negatif.")
+        if self.prune and not 0 < self.confidence < 1:
+            raise ValueError("confidence harus di antara 0 dan 1.")
 
         self.classes_, y_idx = np.unique(y, return_inverse=True)
         self.n_classes_ = len(self.classes_)
@@ -171,6 +179,10 @@ class C45DecisionTree(BaseClassifier):
         self.feature_types_ = self._resolve_feature_types()
 
         self.root_ = self._build(X, y_idx, np.ones(len(y_idx)), depth=0)
+        if self.prune:
+            from .c45_split import prune
+
+            prune(self.root_, self.confidence)
         return self
 
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
