@@ -1,0 +1,22 @@
+{
+  "model": "C45DecisionTree",
+  "params": {
+    "max_depth": 20,
+    "min_samples_split": 2,
+    "min_samples_leaf": 10,
+    "laplace_alpha": 5.0,
+    "prune": true,
+    "confidence": 0.5
+  },
+  "feature_types": "numeric (semua 80 fitur)",
+  "cv_auc_per_fold": [
+    0.973287,
+    0.973664,
+    0.963008,
+    0.977599,
+    0.967006
+  ],
+  "cv_auc_mean": 0.9709127442572683,
+  "cv_auc_std": 0.00520876140420791,
+  "seed": 42
+}
