@@ -1,0 +1,21 @@
+{
+  "param": {
+    "penalty": "l1",
+    "reg_lambda": 0.0001,
+    "learning_rate": 0.5,
+    "n_epochs": 3000,
+    "tol": 1e-07,
+    "random_state": 42
+  },
+  "auc_cv_mean": 0.9829031796874851,
+  "auc_cv_std": 0.003013022815351932,
+  "auc_cv_fold": [
+    0.9797,
+    0.9882,
+    0.9811,
+    0.9841,
+    0.9814
+  ],
+  "seed": 42,
+  "sha256_submisi": "adb8c8c375a1a7afc83c6d4a70f872972dbfb0a78957568aa86c09b17fb41030"
+}
