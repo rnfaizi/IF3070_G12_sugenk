@@ -100,7 +100,7 @@ data/
 
 Buka notebook di folder `src/` (kernel: `.venv`), lalu jalankan **Restart & Run All**.
 
-**Notebook utama adalah `src/notebook.ipynb`** (sekitar 2 menit). Notebook ini menjalankan seluruh alur dan menghasilkan semua model serta file submisi. Notebook lain adalah notebook pendamping berisi tuning lengkap dan analisis tambahan; masing-masing berdiri sendiri dan bisa dijalankan dalam urutan apa pun.
+**Notebook utama adalah `src/notebook.ipynb`** (sekitar 2 menit). Notebook ini menjalankan seluruh alur dan menghasilkan semua model serta file submisi. Notebook lain adalah notebook pendamping berisi tuning lengkap, bonus, dan analisis tambahan; masing-masing berdiri sendiri dan bisa dijalankan dalam urutan apa pun.
 
 | Notebook | Keluaran |
 | --- | --- |
@@ -133,8 +133,8 @@ Laporan lengkap ada di `docs/`.
 
 | NIM | Nama | Tanggung jawab |
 | --- | --- | --- |
-| 18224008 | Reza Nashwan Faizi | EDA dan pipeline preprocessing klasifikasi; DTL C4.5: split numerik, penanganan nilai hilang, *pessimistic pruning*; pengelolaan repository; bonus *cost-sensitive classification* |
-| 18224050 | Syafaq Jiwa Raharjo | DTL C4.5: struktur pohon, *gain ratio*, split kategorikal, prediksi, tuning, dan perbandingan scikit-learn |
+| 18224008 | Reza Nashwan Faizi | EDA dan pipeline preprocessing klasifikasi; DTL C4.5: split numerik, penanganan nilai hilang, *pessimistic pruning*; notebook final; pengelolaan repository; bonus *cost-sensitive classification* |
+| 18224050 | Syafaq Jiwa Raharjo | DTL C4.5: struktur pohon, *gain ratio*, split kategorikal, prediksi, tuning, dan perbandingan scikit-learn; bonus visualisasi percabangan tree top-N |
 | 18224086 | Faiz Muhammad Sauqi | Logistic Regression dengan regularisasi L1, L2, dan Elastic Net; tuning dan perbandingan scikit-learn |
 | 18224043 | Aldyto Rafif Abhinaya | Naive Bayes; pemilihan model dan submisi Kaggle klasifikasi |
 | 18224084 | Muhammad Ghiffary Alfathan | EDA, pipeline, dan Linear Regression untuk regresi; submisi Kaggle regresi; kompilasi laporan |
