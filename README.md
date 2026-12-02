@@ -34,6 +34,7 @@ src/
     pipeline_cls.py            pipeline klasifikasi (fit di train, transform di train/test)
     pipeline_reg.py            pipeline regresi
   utils/metrics.py             metrik regresi (MAE, RMSE, R²)
+  utils/visualisasi_tree.py    gambar percabangan pohon C4.5 top-N
   config.py                    SEED dan path
   eda_klasifikasi.ipynb        EDA dataset phishing
   eda_regresi.ipynb            EDA dataset rating pemain
@@ -42,6 +43,7 @@ src/
   notebook_logreg.ipynb        tuning, perbandingan scikit-learn, dan submisi Logistic Regression
   notebook_nb.ipynb            evaluasi, perbandingan scikit-learn, dan submisi Naive Bayes
   notebook_cost_sensitive.ipynb  bonus cost-sensitive classification
+  notebook_bonus_tree.ipynb    bonus visualisasi percabangan tree top-N
   notebook_regresi.ipynb       pipeline, tuning, perbandingan scikit-learn, dan submisi regresi
 tests/                         tes Linear Regression dan pipeline regresi
 data/                          dataset Kaggle (tidak di-commit)
@@ -107,6 +109,7 @@ Buka notebook di folder `src/` (kernel: `.venv`), lalu jalankan **Restart & Run 
 | `notebook_logreg.ipynb` | `output/models/logreg.pkl`, `output/submission/submission_logreg.csv` |
 | `notebook_nb.ipynb` | `output/models/nb.pkl`, `output/submission/submission_nb.csv` |
 | `notebook_cost_sensitive.ipynb` | `output/figures/cost_sensitive_*.png` |
+| `notebook_bonus_tree.ipynb` | `output/figures/dtl_pohon_*.png` |
 | `notebook_regresi.ipynb` | `output/regresi/models/final/`, `output/regresi/submission_regresi.csv` |
 
 **Submisi final Kaggle:**
