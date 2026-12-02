@@ -37,6 +37,7 @@ src/
   config.py                    SEED dan path
   eda_klasifikasi.ipynb        EDA dataset phishing
   eda_regresi.ipynb            EDA dataset rating pemain
+  notebook.ipynb               NOTEBOOK UTAMA: seluruh alur sesuai template asisten (klasifikasi + regresi)
   notebook_dtl.ipynb           tuning, perbandingan scikit-learn, dan submisi DTL
   notebook_logreg.ipynb        tuning, perbandingan scikit-learn, dan submisi Logistic Regression
   notebook_nb.ipynb            evaluasi, perbandingan scikit-learn, dan submisi Naive Bayes
@@ -95,17 +96,24 @@ data/
 
 ## Cara menjalankan
 
-Buka notebook di folder `src/` (kernel: `.venv`), lalu jalankan **Restart & Run All**. Setiap notebook berdiri sendiri dan bisa dijalankan dalam urutan apa pun.
+Buka notebook di folder `src/` (kernel: `.venv`), lalu jalankan **Restart & Run All**.
+
+**Notebook utama adalah `src/notebook.ipynb`** (sekitar 2 menit). Notebook ini menjalankan seluruh alur dan menghasilkan semua model serta file submisi. Notebook lain adalah notebook pendamping berisi tuning lengkap dan analisis tambahan; masing-masing berdiri sendiri dan bisa dijalankan dalam urutan apa pun.
 
 | Notebook | Keluaran |
 | --- | --- |
+| `notebook.ipynb` | `output/models/{dtl,logreg,nb}.pkl`, `output/submission/submission_{logreg,dtl,nb}.csv`, `output/regresi/models/final/`, `output/regresi/submission_regresi.csv` |
 | `notebook_dtl.ipynb` | `output/models/dtl.pkl`, `output/submission/submission_dtl.csv` |
 | `notebook_logreg.ipynb` | `output/models/logreg.pkl`, `output/submission/submission_logreg.csv` |
 | `notebook_nb.ipynb` | `output/models/nb.pkl`, `output/submission/submission_nb.csv` |
 | `notebook_cost_sensitive.ipynb` | `output/figures/cost_sensitive_*.png` |
 | `notebook_regresi.ipynb` | `output/regresi/models/final/`, `output/regresi/submission_regresi.csv` |
 
-Setiap notebook model mencatat sha256 file submisinya, sehingga hasil *run* ulang bisa dicocokkan dengan submisi Kaggle.
+**Submisi final Kaggle:**
+- Klasifikasi: `output/submission/submission_logreg.csv` (Logistic Regression L1), *checksum* (jumlah kolom `target`) 1679.618602
+- Regresi: `output/regresi/submission_regresi.csv` (Linear Regression L2), *checksum* 363581.363765
+
+`notebook.ipynb` mencetak *checksum* yang sama setelah *run* ulang. Hash file bisa berbeda antar-mesin (digit terakhir *float* dan akhir baris), walaupun nilainya identik.
 
 Menjalankan tes regresi (dari folder utama repository):
 
