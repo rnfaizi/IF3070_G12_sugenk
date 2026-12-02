@@ -23,6 +23,10 @@ class LogisticRegression(BaseClassifier):
         class_weight=None,
         random_state=42,
         record_history=False,
+        optimizer="gd",
+        beta1=0.9,
+        beta2=0.999,
+        epsilon=1e-8,
     ):
         self.penalty = penalty
         self.reg_lambda = reg_lambda
@@ -34,6 +38,10 @@ class LogisticRegression(BaseClassifier):
         self.class_weight = class_weight
         self.random_state = random_state
         self.record_history = record_history
+        self.optimizer = optimizer
+        self.beta1 = beta1
+        self.beta2 = beta2
+        self.epsilon = epsilon
         self.weights_ = None
         self.bias_ = 0.0
         self.loss_history_ = []
@@ -55,6 +63,10 @@ class LogisticRegression(BaseClassifier):
             "tol": self.tol,
             "class_weight": self.class_weight,
             "random_state": self.random_state,
+            "optimizer": self.optimizer,
+            "beta1": self.beta1,
+            "beta2": self.beta2,
+            "epsilon": self.epsilon,
         }
 
     def _sample_weights(self, y):
@@ -103,6 +115,21 @@ class LogisticRegression(BaseClassifier):
         grad_b = np.sum(err) / total
         return grad_w, grad_b
 
+    def _langkah(self, gw, gb):
+        if self.optimizer == "adam":
+            # Adam diadaptasi dari D. P. Kingma dan J. Ba, "Adam: A Method for Stochastic Optimization", ICLR 2015 (Algorithm 1)
+            self._t += 1
+            self._m_w = self.beta1 * self._m_w + (1 - self.beta1) * gw
+            self._v_w = self.beta2 * self._v_w + (1 - self.beta2) * gw ** 2
+            self._m_b = self.beta1 * self._m_b + (1 - self.beta1) * gb
+            self._v_b = self.beta2 * self._v_b + (1 - self.beta2) * gb ** 2
+            koreksi1 = 1 - self.beta1 ** self._t
+            koreksi2 = 1 - self.beta2 ** self._t
+            gw = (self._m_w / koreksi1) / (np.sqrt(self._v_w / koreksi2) + self.epsilon)
+            gb = (self._m_b / koreksi1) / (np.sqrt(self._v_b / koreksi2) + self.epsilon)
+        self.weights_ -= self.learning_rate * gw
+        self.bias_ -= self.learning_rate * gb
+
     def fit(self, X, y):
         X = np.asarray(X, dtype=float)
         y = np.asarray(y, dtype=float).ravel()
@@ -112,6 +139,11 @@ class LogisticRegression(BaseClassifier):
         batch = n if self.batch_size is None else self.batch_size
         self.weights_ = np.zeros(d)
         self.bias_ = 0.0
+        self._t = 0
+        self._m_w = np.zeros(d)
+        self._v_w = np.zeros(d)
+        self._m_b = 0.0
+        self._v_b = 0.0
         self.loss_history_ = []
         self.param_history_ = []
         prev_loss = np.inf
@@ -120,8 +152,7 @@ class LogisticRegression(BaseClassifier):
             for start in range(0, n, batch):
                 part = idx[start:start + batch]
                 gw, gb = self._gradient(X[part], y[part], sw[part], self.weights_, self.bias_)
-                self.weights_ -= self.learning_rate * gw
-                self.bias_ -= self.learning_rate * gb
+                self._langkah(gw, gb)
             loss = self._loss(X, y, sw, self.weights_, self.bias_)
             self.loss_history_.append(loss)
             if self.record_history:
