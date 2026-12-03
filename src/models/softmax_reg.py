@@ -1,16 +1,4 @@
-"""Softmax regression from scratch (NumPy), dipakai untuk imputasi posisi_utama.
-
-Fungsi objektif (n baris, K kelas, W: (d, K), b: (K,), Y one-hot):
-
-    P = softmax(XW + b)
-    J(W, b) = -(1/n) sum_i log P[i, y_i] + (lambda_/2) ||W||^2      (b tidak diregularisasi)
-
-    dJ/dW = (1/n) X^T (P - Y) + lambda_ W        dJ/db = (1/n) sum_i (P_i - Y_i)
-
-Solver: gradient descent batch dengan akselerasi Nesterov (FISTA tanpa prox). Learning rate default
-1/L dengan batas Lipschitz Bohning: Hessian <= 0.5 * (A^T A / n) (x) I_K, A = [1, X], sehingga
-L <= 0.5 * lambda_max(A^T A / n) + lambda_.
-"""
+"""Softmax regression from scratch dengan L2 dan Nesterov, untuk imputasi posisi_utama."""
 from __future__ import annotations
 
 import numpy as np
@@ -25,15 +13,6 @@ def _softmax(Z: np.ndarray) -> np.ndarray:
 
 
 class SoftmaxRegression(BaseClassifier):
-    """Parameters
-    ----------
-    lambda_ : float   kekuatan L2 (bobot saja, intercept tidak).
-    lr : float or None   None = 1/L (lihat docstring modul).
-    epochs : int   jumlah iterasi maksimum (satu iterasi = satu langkah full batch).
-    tol : float or None   berhenti kalau |J lama - J baru| < tol.
-    nesterov : bool   pakai momentum Nesterov.
-    """
-
     def __init__(self, lambda_: float = 1e-3, lr: float | None = None, epochs: int = 3000,
                  tol: float | None = 1e-9, nesterov: bool = True):
         self.lambda_ = float(lambda_)
@@ -71,8 +50,7 @@ class SoftmaxRegression(BaseClassifier):
         else:
             lr = float(self.lr)
 
-        # Mulai dari log frekuensi kelas (prediksi awal = proporsi kelas).
-        W = np.zeros((d, K))
+        W =np.zeros((d, K))
         b = np.log(Y.mean(axis=0) + 1e-12)
         W_prev, b_prev, t = W, b, 1.0
         history = [self._loss_grad(X, Y, W, b)[0]]

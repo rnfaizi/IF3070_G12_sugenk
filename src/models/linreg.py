@@ -1,32 +1,7 @@
-"""Linear Regression (from scratch) dengan gradient descent dan regularisasi L1/L2.
+"""Linear Regression from scratch dengan regularisasi L1/L2.
 
-Pemilik: E.
-Pembanding: LinearRegression, Ridge, Lasso (MAE, RMSE, R²).
-
-Fungsi objektif (n = jumlah baris, w = bobot, b = intercept):
-
-    J(w, b) = (1/2n) ||Xw + b - y||^2 + penalti(w)
-
-    penalti None : 0
-    penalti "l2" : (lambda_/2) ||w||^2
-    penalti "l1" : lambda_ ||w||_1
-
-Intercept b TIDAK diregularisasi. b hanya menggeser prediksi ke level rata-rata target
-(sekitar 65.7 untuk rating). Kalau b ikut diregularisasi, model dipaksa menarik b ke 0, padahal
-nilai 0 tidak punya makna khusus. Akibatnya prediksi bias dan hasilnya bergantung pada pergeseran
-(offset) y.
-
-Gradien bagian kuadrat (r = Xw + b - y, residual):
-    dJ/dw = (1/n) X^T r          dJ/db = (1/n) sum(r)
-    L2 menambah  lambda_ * w     (turunan (lambda_/2)||w||^2)
-    L1 menambah  lambda_ * sign(w)   (subgradien |w|; sign(0) = 0 dipilih dari [-1, 1])
-
-Konversi skala regularisasi ke scikit-learn (dipakai di notebook regresi):
-    Ridge sklearn : ||y - Xw - b||^2 + alpha ||w||^2
-        objektif kita x 2n = ||Xw + b - y||^2 + n*lambda_ ||w||^2   ->  alpha = n * lambda_
-    Lasso sklearn : (1/2n) ||y - Xw - b||^2 + alpha ||w||_1
-        identik dengan objektif kita                               ->  alpha = lambda_
-Mengalikan objektif dengan konstanta positif tidak mengubah titik minimumnya, jadi bobot optimalnya sama.
+Loss MSE/2 + penalti pada bobot; intercept tidak diregularisasi.
+Setara sklearn: Ridge alpha = n * lambda_, Lasso alpha = lambda_.
 """
 from __future__ import annotations
 
@@ -40,29 +15,8 @@ from .base import BaseRegressor
 
 
 class LinearRegression(BaseRegressor):
-    """Regresi linear dengan solver gradient descent (batch / mini-batch) atau normal equation.
-
-    Parameters
-    ----------
-    solver : {"batch", "minibatch", "normal"}
-        "batch" memakai seluruh data per update, "minibatch" memakai potongan berukuran batch_size
-        (urutan diacak tiap epoch), "normal" menyelesaikan persamaan normal secara langsung.
-    penalty : {None, "l2", "l1"}
-    lambda_ : float
-        Kekuatan regularisasi (lihat docstring modul untuk bentuk penaltinya).
-    l1_method : {"subgradient", "proximal"}
-        Cara menangani L1 di gradient descent. "proximal" = ISTA (soft-thresholding).
-    lr : float
-        Learning rate.
-    epochs : int
-        Jumlah maksimum epoch (satu epoch = satu kali melewati seluruh data).
-    batch_size : int
-        Ukuran mini-batch (hanya untuk solver "minibatch").
-    tol : float or None
-        Berhenti lebih awal kalau |J(epoch sebelumnya) - J(epoch ini)| < tol. None = tidak pernah.
-    random_state : int
-        Seed untuk np.random.default_rng (pengacakan mini-batch).
-    """
+    """solver: batch, minibatch, atau normal. penalty: None, l1, atau l2.
+    l1_method: subgradient atau proximal (ISTA)."""
 
     def __init__(self, solver: str = "batch", penalty: str | None = None, lambda_: float = 0.0,
                  l1_method: str = "subgradient", lr: float = 0.01, epochs: int = 1000,
@@ -85,7 +39,6 @@ class LinearRegression(BaseRegressor):
         self.tol = tol
         self.random_state = random_state
 
-    # ------------------------------------------------------------------ objektif & gradien
     def _penalty_value(self, w: np.ndarray) -> float:
         if self.penalty == "l2":
             return 0.5 * self.lambda_ * float(w @ w)
@@ -98,11 +51,6 @@ class LinearRegression(BaseRegressor):
         return 0.5 * float(r @ r) / len(y) + self._penalty_value(w)
 
     def _gradient(self, X: np.ndarray, y: np.ndarray, w: np.ndarray, b: float):
-        """Gradien J terhadap (w, b) pada (mini-)batch X, y.
-
-        Untuk L1 proximal, gradien yang dikembalikan hanya bagian kuadratnya; penalti L1
-        ditangani terpisah oleh soft-thresholding di _step.
-        """
         r = X @ w + b - y
         grad_w = X.T @ r / len(y)
         grad_b = float(r.mean())
@@ -114,7 +62,6 @@ class LinearRegression(BaseRegressor):
 
     @staticmethod
     def _soft_threshold(z: np.ndarray, t: float) -> np.ndarray:
-        """Operator proximal L1: prox_{t||.||_1}(z) = sign(z) * max(|z| - t, 0)."""
         return np.sign(z) * np.maximum(np.abs(z) - t, 0.0)
 
     def _step(self, X: np.ndarray, y: np.ndarray, w: np.ndarray, b: float):
@@ -122,23 +69,11 @@ class LinearRegression(BaseRegressor):
         w = w - self.lr * grad_w
         b = b - self.lr * grad_b
         if self.penalty == "l1" and self.l1_method == "proximal":
-            # ISTA (Iterative Shrinkage-Thresholding Algorithm): langkah gradien pada bagian
-            # kuadrat, lalu proximal L1 dengan ambang lr * lambda_. Intercept tidak di-threshold.
-            # Sumber: Beck & Teboulle (2009), "A Fast Iterative Shrinkage-Thresholding Algorithm
-            # for Linear Inverse Problems", SIAM J. Imaging Sciences 2(1); dan Parikh & Boyd
-            # (2014), "Proximal Algorithms", Found. Trends Optim. 1(3), bagian 6.5.2.
-            w = self._soft_threshold(w, self.lr * self.lambda_)
+            w =self._soft_threshold(w, self.lr * self.lambda_)
         return w, b
 
-    # ------------------------------------------------------------------ fit / predict
     def _fit_normal(self, X: np.ndarray, y: np.ndarray) -> None:
-        """Persamaan normal dengan kolom 1 untuk intercept: A = [1, X], theta = [b, w].
-
-        Turunan J = 0 memberi (A^T A + n*lambda_*D) theta = A^T y, dengan D = diag(0, 1, ..., 1).
-        Elemen D untuk intercept = 0, jadi intercept tidak diregularisasi.
-        Tanpa penalti dipakai lstsq (stabil walau A^T A singular); dengan L2 matriksnya definit
-        positif sehingga np.linalg.solve aman. Invers matriks tidak pernah dihitung.
-        """
+        """(A^T A + n*lambda_*D) theta = A^T y, A = [1, X], D = diag(0, 1, ..., 1)."""
         n, d = X.shape
         A = np.hstack([np.ones((n, 1)), X])
         if self.penalty == "l2" and self.lambda_ > 0:
@@ -163,7 +98,7 @@ class LinearRegression(BaseRegressor):
         n, d = X.shape
         rng = np.random.default_rng(self.random_state)
         w = np.zeros(d)
-        b = float(y.mean())  # mulai dari rata-rata target supaya konvergen lebih cepat
+        b = float(y.mean())
         history = [self._loss(X, y, w, b)]
         self.n_iter_ = self.epochs
         for epoch in range(1, self.epochs + 1):
@@ -194,10 +129,6 @@ class LinearRegression(BaseRegressor):
                 "l1_method": self.l1_method, "lr": self.lr, "epochs": self.epochs,
                 "batch_size": self.batch_size, "tol": self.tol, "random_state": self.random_state}
 
-    # ------------------------------------------------------------------ simpan / muat
-    # CATATAN: override sementara. BaseModel.save/load masih TODO milik A. Kalau A sudah menetapkan
-    # format bersama, sesuaikan dua method ini (atau hapus kalau base sudah cukup).
-    # Format: <path>.npz untuk bobot (coef_, intercept_, loss_history_) dan <path>.json untuk params.
     def save(self, path: str) -> None:
         if not hasattr(self, "coef_"):
             raise RuntimeError("Model belum di-fit.")
