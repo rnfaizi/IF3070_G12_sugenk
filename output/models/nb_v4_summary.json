@@ -1,0 +1,32 @@
+{
+  "model": "NaiveBayes",
+  "params": {
+    "tipe_fitur": "categorical",
+    "alpha": 0.1,
+    "var_smoothing": 1e-09
+  },
+  "jumlah_interval": 100,
+  "fitur": [
+    "panjang_hostname",
+    "alamat_ip",
+    "jumlah_www",
+    "panjang_kata_mentah",
+    "kata_terpanjang_path",
+    "petunjuk_phishing",
+    "jumlah_hyperlink",
+    "domain_di_judul",
+    "durasi_registrasi_domain",
+    "usia_domain",
+    "lalu_lintas_web",
+    "indeks_google",
+    "peringkat_halaman",
+    "anchor_aman",
+    "rasio_digit_host",
+    "jumlah_tanda_hubung",
+    "pengulangan_karakter",
+    "kata_terpendek_host",
+    "jumlah_tanda_tanya"
+  ],
+  "cv_auc_mean": 0.9818399526922008,
+  "seed": 42
+}
