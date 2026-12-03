@@ -37,14 +37,16 @@ src/
     fitur_logreg.py            fitur tambahan Logistic Regression (binning, interaksi, pangkat, frequency/target encoding)
   utils/metrics.py             metrik regresi (MAE, RMSE, R²)
   utils/visualisasi_tree.py    gambar percabangan pohon C4.5 top-N
+  utils/visualisasi_nb.py      graf Naive Bayes
   config.py                    SEED dan path
   eda_klasifikasi.ipynb        EDA dataset phishing
   eda_regresi.ipynb            EDA dataset rating pemain
   notebook.ipynb               NOTEBOOK UTAMA: seluruh alur sesuai template asisten (klasifikasi + regresi)
   notebook_dtl.ipynb           tuning, perbandingan scikit-learn, dan submisi DTL
   notebook_logreg.ipynb        tuning, perbandingan scikit-learn, fitur tambahan, bonus Adam dan video kontur log-loss, serta submisi Logistic Regression
-  notebook_nb.ipynb            evaluasi, perbandingan scikit-learn, dan submisi Naive Bayes
+  notebook_nb.ipynb            evaluasi, perbandingan scikit-learn, peningkatan (binning dan seleksi fitur), dan submisi Naive Bayes
   notebook_cost_sensitive.ipynb  bonus cost-sensitive classification
+  notebook_bonus_nb.ipynb      bonus graf Naive Bayes
   notebook_bonus_tree.ipynb    bonus visualisasi percabangan tree top-N
   notebook_regresi.ipynb       pipeline, tuning, perbandingan scikit-learn, dan submisi regresi
 tests/                         tes Linear Regression dan pipeline regresi
@@ -109,9 +111,10 @@ Buka notebook di folder `src/` (kernel: `.venv`), lalu jalankan **Restart & Run 
 | `notebook.ipynb` | `output/models/{logreg_fe,logreg,dtl,nb}.pkl`, `output/submission/submission_{logreg_fe,logreg,dtl,nb}.csv`, `output/regresi/models/final/`, `output/regresi/submission_regresi.csv` |
 | `notebook_dtl.ipynb` | `output/models/dtl.pkl`, `output/submission/submission_dtl.csv` |
 | `notebook_logreg.ipynb` | `output/models/logreg{,_fe}.pkl`, `output/submission/submission_logreg{,_fe}.csv`, `output/figures/logreg_kontur_loss.mp4` |
-| `notebook_nb.ipynb` | `output/models/nb.pkl`, `output/submission/submission_nb.csv` |
+| `notebook_nb.ipynb` | `output/models/nb{,_v2,_v3,_v4}.pkl`, `output/submission/submission_nb{,_v2,_v3,_v4}.csv`, `output/figures/nb_roc_dan_probabilitas.png`, `output/figures/nb_confusion_matrix.png` |
 | `notebook_cost_sensitive.ipynb` | `output/figures/cost_sensitive_*.png` |
 | `notebook_bonus_tree.ipynb` | `output/figures/dtl_pohon_*.png` |
+| `notebook_bonus_nb.ipynb` | `output/figures/nb_graf_v4.png`, `output/figures/nb_graf_informasi_mutual.csv` |
 | `notebook_regresi.ipynb` | `output/regresi/models/final/`, `output/regresi/submission_regresi.csv` |
 
 **Submisi final Kaggle:**
@@ -138,5 +141,5 @@ Laporan lengkap ada di `docs/`.
 | 18224008 | Reza Nashwan Faizi | EDA dan pipeline preprocessing klasifikasi; DTL C4.5: split numerik, penanganan nilai hilang, *pessimistic pruning*; notebook final; pengelolaan repository; bonus *cost-sensitive classification* |
 | 18224050 | Syafaq Jiwa Raharjo | DTL C4.5: struktur pohon, *gain ratio*, split kategorikal, prediksi, tuning, dan perbandingan scikit-learn; bonus visualisasi percabangan tree top-N |
 | 18224086 | Faiz Muhammad Sauqi | Logistic Regression dengan regularisasi L1, L2, dan Elastic Net; tuning dan perbandingan scikit-learn; fitur tambahan; bonus optimizer Adam dan video kontur log-loss |
-| 18224043 | Aldyto Rafif Abhinaya | Naive Bayes; pemilihan model dan submisi Kaggle klasifikasi |
+| 18224043 | Aldyto Rafif Abhinaya | Naive Bayes; peningkatan Naive Bayes; pemilihan model dan submisi Kaggle klasifikasi; bonus graf Naive Bayes |
 | 18224084 | Muhammad Ghiffary Alfathan | EDA, pipeline, dan Linear Regression untuk regresi; submisi Kaggle regresi; kompilasi laporan |
