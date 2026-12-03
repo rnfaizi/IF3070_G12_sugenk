@@ -1,0 +1,15 @@
+langkah,fitur,jumlah fitur,AUC mean
+awal,-,22,0.9734
+hapus,rasio_media_internal,21,0.9748
+hapus,rasio_redirect_eksternal,20,0.976
+hapus,kata_terpanjang_mentah,19,0.9771
+hapus,panjang_url,18,0.9779
+tambah,rasio_digit_host,19,0.9786
+tambah,jumlah_tanda_hubung,20,0.9792
+hapus,rasio_media_eksternal,19,0.9798
+hapus,rasio_digit_url,18,0.9802
+tambah,pengulangan_karakter,19,0.9805
+hapus,rata_kata_host,18,0.9809
+tambah,kata_terpendek_host,19,0.9813
+tambah,jumlah_tanda_tanya,20,0.9816
+hapus,rasio_error_eksternal,19,0.9818

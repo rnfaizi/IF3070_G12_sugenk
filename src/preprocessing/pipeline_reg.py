@@ -1,7 +1,4 @@
-"""Pipeline preprocessing dataset regresi (rating pemain).
-
-fit() hanya di data train; transform() untuk train, validasi, dan test.
-"""
+"""Pipeline preprocessing dataset regresi (rating pemain)."""
 from __future__ import annotations
 
 import numpy as np
@@ -31,29 +28,6 @@ VALUE_DROP = ("nilai_pasar", "klausul_pelepasan", "nilai_pasar_nol", "gaji", "ga
 
 
 class RegressionPipeline:
-    """Preprocessing dataset rating pemain menjadi matriks NumPy.
-
-    Parameters
-    ----------
-    num_impute : "median" | "median_posisi"
-    body_na : "kategori" | "modus"
-    cat_position : "posisi" | "kelompok"   one-hot efek utama posisi.
-    interaction : None | "posisi" | "kelompok"   atribut x indikator kategori (butuh L2).
-    min_abs_corr : float | None   buang fitur dengan |korelasi| dengan target di bawah nilai ini.
-    value_features : bool   basis nilai pasar: polinom lv = log(nilai_pasar) dan potensi, per usia.
-    position_interactions : bool   m_p dan m_p x atribut/100 untuk 12 posisi.
-    drop_features : list | None   default VALUE_DROP jika value_features aktif.
-    pos_imputer : "centroid" | "softmax"   imputasi posisi_utama.
-    pos_lambda : float   L2 softmax posisi.
-    pos_sigma : float | None   bobot posisi baris null:
-        w_p ∝ P(p) * exp(-0.5 * ((pred_attr_p - pred_value) / sigma)^2)
-    klausul_impute : "offset" | "regresi"   cara mengisi lv dari klausul_pelepasan.
-    attr_impute : "median" | "regresi"   imputasi atribut skill.
-    lv_impute_gaji : bool   pakai gaji saat nilai_pasar dan klausul sama-sama null.
-    rep_onehot : bool   one-hot reputasi_internasional.
-    value_pos : None | "kelompok" | "posisi"   basis nilai pasar x keanggotaan posisi.
-    """
-
     def __init__(self, num_impute: str = "median", body_na: str = "kategori",
                  cat_position: str = "posisi", interaction: str | None = None,
                  min_abs_corr: float | None = None, value_features: bool = False,
@@ -108,7 +82,6 @@ class RegressionPipeline:
     def _standardize_all(self) -> bool:
         return self.value_features or self.position_interactions
 
-    # ------------------------------------------------------------------ langkah 1: pembersihan
     @staticmethod
     def _clean(df: pd.DataFrame) -> pd.DataFrame:
         out = df.copy()
@@ -120,7 +93,6 @@ class RegressionPipeline:
             out[c] = np.log1p(out[c])
         return out
 
-    # ------------------------------------------------------------------ langkah 2: posisi
     def _guess_positions(self, df: pd.DataFrame) -> np.ndarray:
         S = df[self.skill_cols_].astype(float).fillna(self.skill_median_)
         is_gk = S[self.kiper_cols_].mean(axis=1).to_numpy() > KIPER_THRESHOLD
@@ -180,7 +152,6 @@ class RegressionPipeline:
         F = self._pos_feature_matrix(d.loc[known])
         self.pos_model_ = SoftmaxRegression(lambda_=self.pos_lambda).fit(F, d.loc[known, "posisi_utama"].to_numpy())
 
-    # ------------------------------------------------------------------ bobot posisi
     def _fit_pos_weighting(self, df: pd.DataFrame, d: pd.DataFrame, y: np.ndarray) -> None:
         known = d["posisi_utama"].notna().to_numpy()
         Za = self._attr_z(d)
@@ -248,7 +219,6 @@ class RegressionPipeline:
             pos[null] = self.guess_positions(df.loc[null])
         return pos
 
-    # ------------------------------------------------------------------ fit / transform
     def fit(self, df: pd.DataFrame, y: np.ndarray | None = None) -> "RegressionPipeline":
         d = self._clean(df)
         num_cols = [c for c in df.select_dtypes("number").columns if c not in DROP_COLS]
@@ -343,7 +313,6 @@ class RegressionPipeline:
     def fit_transform(self, df: pd.DataFrame, y: np.ndarray | None = None):
         return self.fit(df, y).transform(df)
 
-    # ------------------------------------------------------------------ helper
     def _cat_position_values(self, pos: np.ndarray) -> np.ndarray:
         if self.cat_position == "kelompok":
             return np.array([GROUP_MAP[p] for p in pos], dtype=object)
@@ -393,8 +362,6 @@ class RegressionPipeline:
             N = N.fillna(per_row)
         return N.fillna(self.num_median_)
 
-    # ------------------------------------------------------------------ basis nilai pasar
-    # Fungsi uang membaca df mentah (d hasil _clean sudah log1p).
     @staticmethod
     def _log_money(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
         nv = df["nilai_pasar"].to_numpy(dtype=float)
@@ -481,7 +448,6 @@ class RegressionPipeline:
         F = self._lv_impute_matrix(d)
         self.lv_imputer_ = LinearRegression(solver="normal", penalty="l2", lambda_=1e-6).fit(F[ok], lv[ok])
         lv, _ = self._lv(df, d)
-        # Dipusatkan agar polinom lv kurang kolinear.
         self.lv_center_ = float(lv.mean())
         self.pot_center_ = float((d["potensi"].to_numpy(dtype=float) / 100).mean())
 
